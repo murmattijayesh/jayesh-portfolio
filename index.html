@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jayesh Murmatti — Mechanical Design & Automation Engineer</title>
+<meta name="description" content="Jayesh Murmatti — Mechanical Design & Automation Engineer in Pune. SolidWorks API, VBA, Python and custom add-ins that make mechanical design faster.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08090b; --panel: #111317; --panel-2: #15181d; --line: rgba(255,255,255,.09); --line-2: rgba(255,255,255,.18);
+    --fg: #f3f1ec; --dim: #9a978f; --accent: #ff6a2b; --cyan: #6fd3ff;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+    --gutter: clamp(16px, 5vw, 64px);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  body { overflow-x: clip; }
+  .mono { font-family: var(--mono); }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+  .skip { position: absolute; left: -9999px; top: 12px; z-index: 100; background: var(--fg); color: var(--bg); padding: 10px 14px; border-radius: 8px; }
+  .skip:focus { left: 12px; }
+
+  /* ---------- top bar ---------- */
+  .top { position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+         padding: calc(env(safe-area-inset-top, 0px) + 18px) var(--gutter) 18px; font: 500 13px/1 var(--mono); letter-spacing: .04em; pointer-events: none; }
+  .top > * { pointer-events: auto; }
+  .top .brand { text-decoration: none; font-weight: 600; }
+  .top .brand span { color: var(--dim); font-weight: 400; }
+  .top nav { display: flex; gap: clamp(14px, 2.4vw, 28px); }
+  .top nav a { text-decoration: none; color: var(--fg); opacity: .75; padding: 8px 0; }
+  .top nav a:hover { opacity: 1; }
+  .top::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(8,9,11,.7), transparent); opacity: var(--top-bg, 0); transition: opacity .3s; z-index: -1; pointer-events: none; }
+
+  /* ---------- scroll-scrubbed video: a sharp portrait "screen" over a blurred glow of the same footage ----------
+     The clips are 478x850, so on big screens the screen is kept near native size (max 850px tall) to stay crisp. */
+  .scrub { height: 620vh; position: relative; }
+  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg); }
+  .ambient { position: absolute; inset: -10%; width: 120%; height: 120%; filter: blur(60px) saturate(1.4) brightness(.45); }
+  .screen { position: absolute; top: 50%; right: clamp(48px, 14vw, 320px); transform: translateY(-50%); display: block;
+            height: min(80svh, 850px); aspect-ratio: 478 / 850; border-radius: 22px;
+            box-shadow: 0 40px 120px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08); }
+  .scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(5,6,8,.55) 0%, rgba(5,6,8,0) 55%); }
+  .copy { position: absolute; left: var(--gutter); top: 50%; width: min(42vw, 600px); }
+  .chapter { position: absolute; left: 0; top: 0; transform: translateY(-50%); opacity: 0; will-change: opacity, translate; width: 100%; }
+  .eyebrow { font: 600 12px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+  .chapter h1, .chapter h2 { font-size: clamp(38px, 5.6vw, 96px); line-height: .95; letter-spacing: -.035em; margin: 16px 0 18px; font-weight: 800; text-wrap: balance; text-shadow: 0 2px 30px rgba(0,0,0,.35); }
+  .chapter p { color: rgba(243,241,236,.78); font-size: clamp(16px, 1.35vw, 20px); line-height: 1.5; margin: 0; max-width: 34ch; }
+  .bar { position: absolute; right: var(--gutter); top: 22%; bottom: 22%; width: 2px; background: rgba(255,255,255,.18); }
+  .bar i { position: absolute; inset: 0; background: var(--fg); transform-origin: top; transform: scaleY(0); }
+  .readout { position: absolute; right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); font: 12px var(--mono); color: rgba(243,241,236,.6); }
+  .cue { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); transform: translateX(-50%); display: grid; justify-items: center; gap: 10px; font: 11px var(--mono); letter-spacing: .24em; color: rgba(243,241,236,.75); }
+  .cue i { width: 1px; height: 38px; background: linear-gradient(var(--fg), transparent); animation: cue 1.8s ease-in-out infinite; transform-origin: top; }
+  @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+  /* ---------- sections ---------- */
+  .wrap { width: min(1240px, 100%); margin: 0 auto; padding-inline: var(--gutter); }
+  section.block { padding-block: clamp(80px, 14vh, 160px); border-top: 1px solid var(--line); position: relative; }
+  .kicker { display: flex; gap: 14px; align-items: baseline; margin-bottom: 28px; font: 12px var(--mono); }
+  .kicker .n { color: var(--accent); }
+  .kicker .t { color: var(--dim); letter-spacing: .18em; text-transform: uppercase; }
+  h2.big { font-size: clamp(36px, 6vw, 84px); line-height: .98; letter-spacing: -.035em; margin: 0 0 22px; max-width: 18ch; font-weight: 800; text-wrap: balance; }
+  .lede { color: var(--dim); font-size: clamp(17px, 1.6vw, 22px); line-height: 1.55; max-width: 62ch; margin: 0; }
+  .lede + .lede { margin-top: 18px; }
+  .sub { margin-top: clamp(48px, 8vh, 80px); }
+  .sub > h3, .label { font: 600 12px/1.2 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--dim); margin: 0 0 18px; }
+
+  /* intro + stats */
+  .intro-kicker { font: 500 13px var(--mono); color: var(--cyan); letter-spacing: .06em; margin: 0 0 22px; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; margin-top: clamp(48px, 8vh, 72px); }
+  .metric { background: var(--bg); padding: 28px 24px; }
+  .metric .v { font-size: clamp(34px, 4vw, 56px); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+  .metric .l { color: var(--dim); font-size: 14px; margin-top: 12px; line-height: 1.45; }
+
+  /* manual vs automated */
+  .lanes { display: grid; gap: 18px; margin-top: clamp(40px, 7vh, 64px); }
+  .lane { border: 1px solid var(--line); border-radius: 18px; padding: 22px; background: var(--panel); }
+  .lane .label { margin-bottom: 16px; }
+  .lane.auto { border-color: rgba(255,106,43,.35); background: linear-gradient(135deg, rgba(255,106,43,.08), transparent 60%), var(--panel); }
+  .lane.auto .label { color: var(--accent); }
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 6px; align-items: center; }
+  .steps li { display: inline-flex; align-items: center; gap: 6px; }
+  .steps li span { border: 1px solid var(--line-2); border-radius: 10px; padding: 9px 12px; font-size: 14px; white-space: nowrap; }
+  .lane.manual .steps li span { color: var(--dim); }
+  .lane.auto .steps li span { border-color: rgba(255,106,43,.45); }
+  .steps li:not(:last-child)::after { content: "→"; color: var(--dim); font-size: 13px; }
+
+  /* featured case study */
+  .cs { position: relative; }
+  .badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; background: rgba(111,211,255,.08); border: 1px solid rgba(111,211,255,.3); color: var(--cyan); font: 500 12px var(--mono); letter-spacing: .06em; margin-bottom: 26px; }
+  .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px rgba(111,211,255,.15); }
+  .cs-meta { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 26px 0 0; color: var(--dim); font: 13px var(--mono); }
+  .cs-meta b { color: var(--fg); font-weight: 600; }
+  .ps { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 64px); }
+  .ps p { font-size: clamp(17px, 1.45vw, 20px); line-height: 1.6; margin: 0; }
+  .flow { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 14px; counter-reset: step; }
+  .flow li { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 48px 18px 20px; font-size: 15px; line-height: 1.5; counter-increment: step; }
+  .flow li::before { content: counter(step, decimal-leading-zero); position: absolute; top: 18px; left: 18px; font: 600 12px var(--mono); color: var(--cyan); }
+  .hl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+  .hl li { padding: 16px 0 16px 28px; border-bottom: 1px solid var(--line); position: relative; line-height: 1.55; }
+  .hl li::before { content: ""; position: absolute; left: 4px; top: 25px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .chips li { border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; font-size: 13px; color: var(--fg); background: var(--panel-2); }
+  .status { margin-top: 40px; color: var(--dim); font: 13px/1.6 var(--mono); max-width: 80ch; border-left: 2px solid var(--cyan); padding-left: 16px; }
+
+  /* featured work */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+  .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: clamp(22px, 3vw, 32px); display: flex; flex-direction: column; gap: 14px; min-width: 0; text-decoration: none; color: inherit;
+          transition: transform .4s cubic-bezier(.2,.7,.2,1), border-color .4s, background .4s; }
+  .card:hover { transform: translateY(-4px); border-color: var(--line-2); background: var(--panel-2); }
+  .card .no { font: 600 12px var(--mono); color: var(--accent); }
+  .card .meta { color: var(--dim); font: 12px/1.5 var(--mono); }
+  .card h3 { font-size: clamp(22px, 2.2vw, 28px); letter-spacing: -.025em; margin: 0; line-height: 1.1; }
+  .card p { color: var(--dim); line-height: 1.6; margin: 0; flex: 1; }
+  .card .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; }
+  .card .foot .m { color: var(--fg); font-weight: 600; }
+  .card .foot .go { color: var(--dim); font: 13px var(--mono); }
+  .card:hover .foot .go { color: var(--accent); }
+
+  /* process */
+  .process { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); }
+  .process li { padding: 26px 20px 8px 0; border-right: 1px solid var(--line); margin-right: 20px; }
+  .process li:last-child { border-right: 0; }
+  .process .n { font: 600 12px var(--mono); color: var(--accent); }
+  .process h3 { font-size: 22px; margin: 14px 0 10px; letter-spacing: -.02em; }
+  .process p { color: var(--dim); margin: 0; line-height: 1.55; font-size: 15px; }
+
+  /* experience */
+  .xp { display: grid; gap: 0; }
+  .job { display: grid; grid-template-columns: minmax(180px, 280px) 1fr; gap: 24px clamp(24px, 4vw, 64px); padding: 34px 0; border-top: 1px solid var(--line); }
+  .job .when { font: 13px var(--mono); color: var(--dim); }
+  .job h3 { font-size: clamp(24px, 2.6vw, 34px); margin: 0 0 6px; letter-spacing: -.025em; }
+  .job .role { color: var(--cyan); font: 13px var(--mono); margin-bottom: 18px; }
+  .job ul { margin: 0; padding-left: 18px; color: var(--dim); line-height: 1.65; }
+  .job li + li { margin-top: 8px; }
+  .edu { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; }
+  .edu div { border: 1px solid var(--line); border-radius: 16px; padding: 22px; background: var(--panel); }
+  .edu b { display: block; font-size: 17px; margin-bottom: 8px; }
+  .edu span { color: var(--dim); line-height: 1.55; display: block; }
+  .edu i { display: block; font: normal 12px var(--mono); color: var(--accent); margin-top: 12px; }
+
+  /* skills */
+  .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 28px 32px; }
+  .skills h3 { font: 600 12px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin: 0 0 14px; }
+
+  /* more projects */
+  .more { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .more a { display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--line); text-decoration: none; transition: padding .3s, color .3s; }
+  .more a:hover { padding-left: 10px; color: var(--accent); }
+  .more b { font-size: clamp(18px, 1.8vw, 22px); font-weight: 600; letter-spacing: -.01em; }
+  .more span { color: var(--dim); font-size: 15px; grid-column: 1; }
+  .more i { font: normal 13px var(--mono); color: var(--dim); grid-row: 1; grid-column: 2; }
+
+
+  /* contact */
+  .mail { display: inline-block; font-size: clamp(26px, 5.4vw, 76px); font-weight: 800; letter-spacing: -.04em; text-decoration: none; border-bottom: 2px solid var(--accent); margin: 28px 0 32px; padding-block: 6px; word-break: break-word; line-height: 1.1; }
+  .mail:hover { color: var(--accent); }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .links a { text-decoration: none; border: 1px solid var(--line-2); border-radius: 999px; padding: 12px 20px; min-height: 44px; display: inline-flex; align-items: center; }
+  .links a:hover { border-color: var(--fg); }
+  footer { padding-block: 36px calc(env(safe-area-inset-bottom, 0px) + 36px); color: var(--dim); font: 12px var(--mono); border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  footer a { color: var(--dim); }
+
+  /* reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    .process { grid-template-columns: 1fr; }
+    .process li { border-right: 0; margin-right: 0; border-bottom: 1px solid var(--line); padding: 22px 0; display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; }
+    .process li .n { grid-row: span 2; padding-top: 6px; }
+    .process h3 { margin: 0 0 6px; }
+    .job { grid-template-columns: 1fr; gap: 10px; }
+    .ps, .hl { grid-template-columns: 1fr; }
+  }
+  /* portrait tablets: screen centred, words underneath */
+  @media (min-width: 761px) and (max-aspect-ratio: 5/6) {
+    .screen { right: 50%; top: 10svh; transform: translateX(50%); height: 58svh; }
+    .scrim { background: linear-gradient(0deg, rgba(5,6,8,.7) 0%, rgba(5,6,8,0) 40%); }
+    .copy { top: auto; bottom: 7svh; width: calc(100vw - 2 * var(--gutter)); }
+    .chapter { top: auto; bottom: 0; transform: none; }
+    .chapter h1, .chapter h2 { font-size: clamp(36px, 6.4vw, 64px); }
+  }
+  /* phones are portrait like the footage, so the video fills the screen and stays sharp */
+  @media (max-width: 760px) {
+    .top nav { display: none; }
+    .ambient { display: none; }
+    .screen { inset: 0; width: 100%; height: 100%; transform: none; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+    .scrim { background:
+      linear-gradient(0deg, rgba(5,6,8,.92) 0%, rgba(5,6,8,.6) 30%, rgba(5,6,8,0) 58%),
+      linear-gradient(180deg, rgba(5,6,8,.55) 0%, rgba(5,6,8,0) 16%); }
+    .copy { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); width: calc(100vw - 2 * var(--gutter)); }
+    .chapter { top: auto; bottom: 0; transform: none; }
+    .chapter h1, .chapter h2 { font-size: clamp(34px, 10vw, 52px); margin: 12px 0 12px; }
+    .bar { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 60px); left: var(--gutter); right: var(--gutter); width: auto; height: 2px; }
+    .bar i { transform-origin: left; }
+    .readout { bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); left: var(--gutter); right: auto; }
+    .cue { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .card, .more a { transition: none; }
+    .cue i { animation: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top" id="top">
+  <a class="brand" href="#" id="brand"></a>
+  <nav aria-label="Primary">
+    <a href="#work">Work</a>
+    <a href="#experience">Experience</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section class="scrub" aria-label="Intro film">
+    <div class="stage">
+      <canvas class="ambient" aria-hidden="true"></canvas>
+      <div class="scrim" aria-hidden="true"></div>
+      <canvas class="screen" role="img" aria-label="Jayesh reclines in an office chair with a book over his face, then spins round to his desk, headphones on, and the camera circles his workstation of CAD and code."></canvas>
+      <div class="copy" id="copy"></div>
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+      <div class="readout" id="readout" aria-hidden="true">loading…</div>
+      <div class="cue" id="cue" aria-hidden="true">SCROLL<i></i></div>
+    </div>
+  </section>
+
+  <div id="content">
+    <section class="block" id="intro" aria-labelledby="intro-title">
+      <div class="wrap">
+        <p class="intro-kicker reveal" id="intro-kicker"></p>
+        <h2 class="big reveal" id="intro-title"></h2>
+        <p class="lede reveal" id="intro-text"></p>
+        <div class="metrics reveal" id="stats"></div>
+      </div>
+    </section>
+
+    <section class="block" id="approach" aria-labelledby="approach-title">
+      <div class="wrap">
+        <div class="kicker reveal"><span class="n"></span><span class="t" id="approach-eyebrow"></span></div>
+        <h2 class="big reveal" id="approach-title"></h2>
+        <p class="lede reveal" id="approach-body"></p>
+        <div class="lanes">
+          <div class="lane manual reveal"><h3 class="label">Manual workflow</h3><ol class="steps" id="lane-manual"></ol></div>
+          <div class="lane auto reveal"><h3 class="label">Automated workflow</h3><ol class="steps" id="lane-auto"></ol></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block cs" id="latest" aria-labelledby="case-title" hidden>
+      <div class="wrap">
+        <div class="kicker reveal"><span class="n"></span><span class="t">Case study</span></div>
+        <div class="badge reveal" id="case-badge"></div>
+        <h2 class="big reveal" id="case-title"></h2>
+        <p class="lede reveal" id="case-oneliner"></p>
+        <div class="cs-meta reveal" id="case-meta"></div>
+        <div class="metrics reveal" id="case-metrics"></div>
+        <div class="ps sub">
+          <div class="reveal"><h3 class="label">The problem</h3><p id="case-problem"></p></div>
+          <div class="reveal"><h3 class="label">What I built</h3><p id="case-solution"></p></div>
+        </div>
+        <div class="sub reveal"><h3>How it works</h3><ol class="flow" id="case-flow"></ol></div>
+        <div class="sub reveal"><h3>Highlights</h3><ul class="hl" id="case-hl"></ul></div>
+        <div class="sub reveal"><h3>Built with</h3><ul class="chips" id="case-stack"></ul></div>
+        <p class="status reveal" id="case-status"></p>
+      </div>
+    </section>
+
+    <section class="block" id="work" aria-labelledby="work-title">
+      <div class="wrap">
+        <div class="kicker reveal"><span class="n"></span><span class="t">Featured work</span></div>
+        <h2 class="big reveal" id="work-title">From CAD automation to engineering intelligence.</h2>
+        <div class="grid sub" id="projects"></div>
+      </div>
+    </section>
+
+    <section class="block" id="process" aria-labelledby="process-title">
+      <div class="wrap">
+        <div class="kicker reveal"><span class="n"></span><span class="t">Engineering automation</span></div>
+        <h2 class="big reveal" id="process-title">Automate the repetitive. Standardise the predictable.</h2>
+        <p class="lede reveal">Good automation doesn't replace the engineer — it removes the boring parts.</p>
+        <ol class="process sub reveal" id="process-list"></ol>
+      </div>
+    </section>
+
+    <section class="block" id="experience" aria-labelledby="xp-title">
+      <div class="wrap">
+        <div class="kicker reveal"><span class="n"></span><span class="t">Experience</span></div>
+        <h2 class="big reveal" id="xp-title"></h2>
+        <div class="lede-group" id="about-p"></div>
+        <div class="xp sub" id="jobs"></div>
+        <div class="sub"><h3 class="label reveal">Education</h3><div class="edu" id="edu"></div></div>
+      </div>
+    </section>
+
+    <section class="block" id="skills-sec" aria-labelledby="skills-title">
+      <div class="wrap">
+        <div class="kicker reveal"><span class="n"></span><span class="t">Toolkit</span></div>
+        <h2 class="big reveal" id="skills-title">Mechanical engineering, plus the software to speed it up.</h2>
+        <div class="skills sub" id="skills"></div>
+      </div>
+    </section>
+
+    <section class="block" id="more" aria-labelledby="more-title">
+      <div class="wrap">
+        <div class="kicker reveal"><span class="n"></span><span class="t">Also built</span></div>
+        <h2 class="big reveal" id="more-title">Simulation, analysis &amp; hardware.</h2>
+        <ul class="more sub" id="more-list"></ul>
+      </div>
+    </section>
+
+    <section class="block" id="contact" aria-labelledby="contact-title">
+      <div class="wrap">
+        <div class="kicker reveal"><span class="n"></span><span class="t">Contact</span></div>
+        <h2 class="big reveal" id="contact-title"></h2>
+        <p class="lede reveal" id="contact-body"></p>
+        <a class="mail reveal" id="mail"></a>
+        <div class="links reveal" id="links"></div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span id="foot-name"></span>
+    <span id="foot-role"></span>
+  </div>
+</footer>
+
+<script src="assets/js/content.js"></script>
+<script src="assets/js/scrub-engine.js"></script>
+<script>
+  const P = window.PORTFOLIO, E = window.ScrubEngine;
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const ext = (a) => { if (/^https?:/.test(a.href)) { a.target = "_blank"; a.rel = "noopener"; } return a; };
+
+  /* ---------- header ---------- */
+  $("brand").append(document.createTextNode(P.name + " "), el("span", null, "/ " + P.location));
+  $("brand").setAttribute("aria-label", P.name + ", back to top");
+
+  /* ---------- scroll story ---------- */
+  const copy = $("copy");
+  const chapterEls = P.chapters.map((c, i) => {
+    const d = el("div", "chapter");
+    const H = i === 0 ? "h1" : "h2";
+    d.append(el("div", "eyebrow", c.eyebrow), el(H, null, c.title), el("p", null, c.body));
+    copy.appendChild(d);
+    return d;
+  });
+
+  const seq = new E.FrameSequence();
+  const bar = $("bar"), readout = $("readout"), cue = $("cue"), topBar = $("top");
+  const mobile = window.matchMedia("(max-width: 760px)");
+  seq.load({ onProgress: (p) => { if (p >= 1) readout.dataset.ready = "1"; } });
+  const last = P.chapters.length - 1;
+  let lastBg = -1;
+  new E.Scrubber({
+    sequence: seq,
+    section: document.querySelector(".scrub"),
+    targets: [
+      { canvas: document.querySelector(".screen"), fit: "cover" },
+      { canvas: document.querySelector(".ambient"), fit: "cover", scale: 0.12 },
+    ],
+    onUpdate: ({ progress, target, frame, total, time }) => {
+      P.chapters.forEach((c, i) => {
+        let o = E.envelope(progress, c.from, c.to, 0.22);
+        if (i === 0 && progress <= c.from + (c.to - c.from) * 0.5) o = 1;
+        if (i === last && progress >= c.from + (c.to - c.from) * 0.5) o = 1;
+        const t = E.range(progress, c.from, c.to);
+        chapterEls[i].style.opacity = o;
+        chapterEls[i].style.translate = `0 ${(0.5 - t) * 48}px`;
+      });
+      bar.style.transform = mobile.matches ? `scaleX(${progress})` : `scaleY(${progress})`;
+      cue.style.opacity = Math.max(0, 1 - progress * 30);
+      readout.textContent = `${String(Math.round(frame)).padStart(3, "0")} / ${total - 1}  ·  ${time.toFixed(2)}s` + (readout.dataset.ready ? "" : `  ·  loading ${Math.round(seq.loaded / seq.total * 100)}%`);
+      const bg = target >= 1 ? 1 : 0; // darken the header once the film has scrolled past
+      if (bg !== lastBg) { topBar.style.setProperty("--top-bg", bg); lastBg = bg; }
+    },
+  });
+
+  /* ---------- intro + stats ---------- */
+  $("intro-kicker").textContent = P.kicker;
+  $("intro-title").textContent = P.tagline;
+  $("intro-text").textContent = P.intro;
+  P.stats.forEach((s) => { const d = el("div", "metric"); d.append(el("div", "v", s.value), el("div", "l", s.label)); $("stats").append(d); });
+
+  /* ---------- manual vs automated ---------- */
+  const D = P.differentiator;
+  $("approach-eyebrow").textContent = D.eyebrow;
+  $("approach-title").textContent = D.title;
+  $("approach-body").textContent = D.body;
+  const lane = (id, steps) => steps.forEach((s) => { const li = el("li"); li.append(el("span", null, s)); $(id).append(li); });
+  lane("lane-manual", D.manual);
+  lane("lane-auto", D.automated);
+
+  /* ---------- latest build (case study) ---------- */
+  const cs = P.caseStudy;
+  if (cs) {
+    $("latest").hidden = false;
+    $("case-badge").textContent = cs.badge || "Latest build";
+    $("case-title").textContent = cs.title;
+    $("case-oneliner").textContent = cs.oneLiner;
+    [["Role", cs.role]].forEach(([k, v]) => { if (v) { const s = el("span"); s.append(el("b", null, k + " "), document.createTextNode(v)); $("case-meta").append(s); } });
+    (cs.metrics || []).forEach((m) => { const d = el("div", "metric"); d.append(el("div", "v", m.value), el("div", "l", m.label)); $("case-metrics").append(d); });
+    if (!(cs.metrics || []).length) $("case-metrics").remove();
+    $("case-problem").textContent = cs.problem;
+    $("case-solution").textContent = cs.solution;
+    (cs.howItWorks || []).forEach((s) => $("case-flow").append(el("li", null, s)));
+    (cs.highlights || []).forEach((s) => $("case-hl").append(el("li", null, s)));
+    (cs.stack || []).forEach((s) => $("case-stack").append(el("li", null, s)));
+    if (cs.status) $("case-status").textContent = cs.status; else $("case-status").remove();
+  }
+
+  /* ---------- featured work ---------- */
+  P.projects.forEach((p, i) => {
+    const a = ext(el("a", "card reveal"));
+    a.href = p.link || "#";
+    a.append(el("div", "no", String(i + 1).padStart(2, "0")), el("div", "meta", p.year), el("h3", null, p.title), el("p", null, p.summary));
+    const tags = el("ul", "chips"); (p.tags || []).forEach((t) => tags.append(el("li", null, t))); a.append(tags);
+    const foot = el("div", "foot"); foot.append(el("span", "m", p.metric || ""), el("span", "go", "Case study ↗")); a.append(foot);
+    $("projects").append(a);
+  });
+
+  /* ---------- process ---------- */
+  P.process.forEach((s, i) => { const li = el("li"); li.append(el("span", "n", String(i + 1).padStart(2, "0")), el("h3", null, s.title), el("p", null, s.body)); $("process-list").append(li); });
+
+  /* ---------- experience / about / education ---------- */
+  $("xp-title").textContent = P.about.heading;
+  P.about.paragraphs.forEach((t) => $("about-p").append(el("p", "lede reveal", t)));
+  P.experience.forEach((j) => {
+    const d = el("article", "job reveal");
+    const left = el("div"); left.append(el("div", "when", j.when));
+    const right = el("div"); right.append(el("h3", null, j.company), el("div", "role", j.role));
+    const ul = el("ul"); j.points.forEach((p) => ul.append(el("li", null, p))); right.append(ul);
+    d.append(left, right); $("jobs").append(d);
+  });
+  P.education.forEach((e) => { const d = el("div", "reveal"); d.append(el("b", null, e.school), el("span", null, e.detail), el("i", null, e.when)); $("edu").append(d); });
+
+  /* ---------- skills ---------- */
+  P.skills.forEach((g) => {
+    const d = el("div", "reveal"); d.append(el("h3", null, g.group));
+    const ul = el("ul", "chips"); g.items.forEach((i) => ul.append(el("li", null, i))); d.append(ul);
+    $("skills").append(d);
+  });
+
+  /* ---------- more projects ---------- */
+  P.moreProjects.forEach((p) => {
+    const li = el("li", "reveal"); const a = ext(el("a")); a.href = p.link;
+    a.append(el("b", null, p.title), el("i", null, "↗"), el("span", null, p.note)); li.append(a); $("more-list").append(li);
+  });
+
+  /* ---------- contact ---------- */
+  $("contact-title").textContent = P.contact.heading;
+  $("contact-body").textContent = P.contact.body;
+  $("mail").textContent = P.contact.email;
+  $("mail").href = "mailto:" + P.contact.email;
+  P.contact.links.forEach((l) => { const a = ext(el("a", null, l.label + " ↗")); a.href = l.url; $("links").append(a); });
+  $("foot-name").textContent = `© ${new Date().getFullYear()} ${P.name}`;
+  $("foot-role").textContent = P.role + " · " + P.location;
+
+  /* ---------- number the section kickers in order (skips hidden sections) ---------- */
+  let n = 0;
+  document.querySelectorAll("section.block").forEach((s) => { const k = s.querySelector(".kicker .n"); if (k && !s.hidden) k.textContent = String(++n).padStart(2, "0"); });
+
+  /* ---------- reveal on scroll ---------- */
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".reveal").forEach((r) => io.observe(r));
+</script>
+</body>
+</html>

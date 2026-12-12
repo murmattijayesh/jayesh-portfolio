@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Frame baker</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; background: #111; color: #ddd; }
+  canvas { max-width: 320px; border: 1px solid #333; display: block; margin: 8px 0; }
+  pre { white-space: pre-wrap; }
+</style>
+<h1>Frame baker</h1>
+<p>Extracts every frame of each clip into <code>assets/frames/&lt;clip&gt;/NNNN.webp</code> plus a <code>manifest.json</code>.
+Run once after replacing a video: open this page while <code>node server.js</code> is running and press Bake.</p>
+<button id="bake">Bake all clips</button>
+<canvas id="c"></canvas>
+<pre id="log"></pre>
+<script>
+const CLIPS = ["clip-a", "clip-b"];
+const MAX_W = 1600;          // long edge cap for baked frames
+const TARGET_FPS = 30;       // frames sampled per second of video
+const QUALITY = 0.82;
+
+const log = (s) => { document.getElementById("log").textContent += s + "\n"; };
+
+function loadVideo(src) {
+  return new Promise((resolve, reject) => {
+    const v = document.createElement("video");
+    v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = src;
+    v.addEventListener("loadeddata", () => resolve(v), { once: true });
+    v.addEventListener("error", () => reject(new Error("cannot load " + src)), { once: true });
+  });
+}
+
+function seek(v, t) {
+  return new Promise((resolve) => {
+    v.addEventListener("seeked", () => resolve(), { once: true });
+    v.currentTime = t;
+  });
+}
+
+async function probe(clip) {
+  const v = await loadVideo(`/assets/video/${clip}.mp4`);
+  return { clip, duration: v.duration, width: v.videoWidth, height: v.videoHeight };
+}
+
+async function bake(clip) {
+  const v = await loadVideo(`/assets/video/${clip}.mp4`);
+  const scale = Math.min(1, MAX_W / Math.max(v.videoWidth, v.videoHeight));
+  const w = Math.round(v.videoWidth * scale), h = Math.round(v.videoHeight * scale);
+  const c = document.getElementById("c");
+  c.width = w; c.height = h;
+  const ctx = c.getContext("2d");
+  const count = Math.max(2, Math.floor(v.duration * TARGET_FPS));
+  log(`${clip}: ${v.videoWidth}x${v.videoHeight}, ${v.duration.toFixed(2)}s -> ${count} frames @ ${w}x${h}`);
+  for (let i = 0; i < count; i++) {
+    // sample slightly inside the clip so the last frame is a real decoded frame
+    await seek(v, Math.min(v.duration - 0.001, (i / (count - 1)) * (v.duration - 0.04)));
+    ctx.drawImage(v, 0, 0, w, h);
+    const blob = await new Promise((r) => c.toBlob(r, "image/webp", QUALITY));
+    const name = String(i + 1).padStart(4, "0") + ".webp";
+    const res = await fetch(`/__bake/${clip}/${name}`, { method: "POST", body: blob });
+    if (!res.ok) throw new Error(`write failed ${clip}/${name}`);
+    if (i % 30 === 0) log(`  ${clip} ${i + 1}/${count}`);
+  }
+  const manifest = { clip, count, width: w, height: h, duration: v.duration, fps: TARGET_FPS, pattern: "NNNN.webp" };
+  await fetch(`/__bake/${clip}/manifest.json`, { method: "POST", body: JSON.stringify(manifest, null, 2) });
+  log(`  ${clip} done`);
+  return manifest;
+}
+
+window.probeAll = () => Promise.all(CLIPS.map(probe));
+window.bakeAll = async () => { const out = []; for (const c of CLIPS) out.push(await bake(c)); window.__bakeResult = out; return out; };
+document.getElementById("bake").onclick = () => window.bakeAll().catch((e) => log("ERROR " + e.message));
+</script>
