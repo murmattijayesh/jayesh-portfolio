@@ -31,7 +31,14 @@ function makeMesh(data, buffer, payloadStart) {
   const indices = new Uint32Array(buffer.slice(indexStart, indexEnd));
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geometry.setIndex(new THREE.BufferAttribute(indices, 1));
-  geometry.computeVertexNormals();
+  if (data.normal) {
+    const normalStart = payloadStart + data.normal.offset;
+    const normalEnd = normalStart + data.normal.length * Float32Array.BYTES_PER_ELEMENT;
+    const normals = new Float32Array(buffer.slice(normalStart, normalEnd));
+    geometry.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
+  } else {
+    geometry.computeVertexNormals();
+  }
 
   const color = data.color || [0.72, 0.75, 0.79];
   const material = new THREE.MeshStandardMaterial({

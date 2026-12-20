@@ -67,7 +67,7 @@ README.md                  Human instructions (run, edit, deploy, swap videos).
 
 Section order on the page: video → intro + stats → differentiator → case study → featured work → interactive CAD → process → experience (about + jobs + education) → skills → more projects → contact. Section numbers (01, 02…) are assigned automatically.
 
-The CAD viewer loads its render-only mesh when its section is near the viewport. It uses Three.js with OrbitControls to render and manipulate the mesh. Drag to rotate, right-drag to pan, scroll to zoom, and use Reset view to restore the initial framing. The vendor licenses are in `assets/vendor/licenses/`. Keep source CAD files outside the public site folder; a browser viewer necessarily exposes the rendered mesh to visitors.
+The CAD viewer loads its render-only mesh converted from the headphone STL when its section is near the viewport. It uses Three.js with OrbitControls to render and manipulate the mesh. Drag to rotate, right-drag to pan, scroll to zoom, and use Reset view to restore the initial framing. The vendor licenses are in `assets/vendor/licenses/`. Keep source CAD files outside the public site folder; a browser viewer necessarily exposes the rendered mesh to visitors.
 
 The Mech AI Suite demo video is embedded inside its case study with native playback controls, `preload="none"` and no autoplay. It loads only when visitors choose to play it.
 
