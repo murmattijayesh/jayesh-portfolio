@@ -51,6 +51,8 @@ README.md                  Human instructions (run, edit, deploy, swap videos).
 | 0.50–0.62 | 135–167 | At the desk, back to camera, big headphones |
 | 0.62–1.00 | 168–271 | Camera orbits the workstation: code on one monitor, CAD on the other |
 
+Both source clips are 478×850. The baked frames use maximum WebP quality to preserve the available detail; sharper playback requires higher-resolution source footage.
+
 `content.js → chapters[]` times each headline to these ranges with `from`/`to` progress values. The first chapter must be fully visible at progress 0 and the last at progress 1; `index.html` already handles both.
 
 ## 4. Content schema (`assets/js/content.js`)

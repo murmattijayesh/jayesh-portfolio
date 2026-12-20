@@ -32,6 +32,8 @@ The site is a static folder, so any static host works. Upload the whole folder; 
 
 To use your own domain, add it in the host's dashboard.
 
+The two scroll-scrubbed source clips are 478×850, so the frame sequence now uses maximum WebP quality to avoid adding compression blur. Sharper footage requires higher-resolution source videos.
+
 ## Swap the videos
 
 1. Put new clips in `assets/video/` as `clip-a.mp4` and `clip-b.mp4`. clip-b plays first, then clip-a.
