@@ -6,7 +6,7 @@ You're picking up a finished, working portfolio site. Read this whole file befor
 
 A single-page personal portfolio for **Jayesh Murmatti**, a Mechanical Design & Automation Engineer in Pune, India. The top of the page is a **scroll-scrubbed video**: as the visitor scrolls, a 272-frame image sequence plays forward, and it rewinds when they scroll up. Large headlines fade in and out, timed to the footage. Below the video are normal content sections.
 
-- **Stack:** vanilla HTML, CSS and JS. No framework, bundler, npm install or build step. The interactive STEP viewer uses locally vendored Three.js and OpenCascade WebAssembly assets under `assets/vendor/`.
+- **Stack:** vanilla HTML, CSS and JS. No framework, bundler, npm install or build step. The interactive CAD viewer uses locally vendored Three.js under `assets/vendor/`.
 - **Only external request:** Google Fonts (Inter, JetBrains Mono), with system-font fallbacks, so the site works fully offline.
 - **Runs from anywhere:** double-click `index.html`, run any static server, or deploy to any static host. All paths are relative.
 
@@ -16,9 +16,9 @@ A single-page personal portfolio for **Jayesh Murmatti**, a Mechanical Design & 
 index.html                 The page: all CSS in <style>, all page JS in the last <script>. Renders everything from content.js.
 assets/js/content.js       ALL visible copy, as window.PORTFOLIO = {...}. Edit text here, never in the HTML.
 assets/js/scrub-engine.js  window.ScrubEngine: frame loading and scroll-to-frame playback (reusable, documented at the top).
-assets/js/cad-viewer.js    Loads and renders the STEP assembly in the interactive Three.js viewer.
-assets/vendor/             Vendored Three.js, OrbitControls and OpenCascade STEP importer, with licenses.
-assets/final assembly step/ The source STEP assembly displayed by the viewer.
+assets/js/cad-viewer.js    Loads and renders the assembly mesh in the interactive Three.js viewer.
+assets/models/             Render-only mesh used by the interactive CAD viewer.
+assets/vendor/             Vendored Three.js and OrbitControls, with licenses.
 assets/frames/clip-b/      0001–0168.webp + manifest.json  (plays first)
 assets/frames/clip-a/      0001–0104.webp + manifest.json  (plays second)
 assets/video/              The original MP4s, kept only for re-baking frames. The page never loads them.
@@ -67,7 +67,7 @@ README.md                  Human instructions (run, edit, deploy, swap videos).
 
 Section order on the page: video → intro + stats → differentiator → case study → featured work → interactive CAD → process → experience (about + jobs + education) → skills → more projects → contact. Section numbers (01, 02…) are assigned automatically.
 
-The CAD viewer loads the STEP file only when its section is near the viewport. It uses the local OpenCascade WebAssembly importer to triangulate the STEP geometry and Three.js with OrbitControls to render and manipulate it. Drag to rotate, right-drag to pan, scroll to zoom, and use Reset view to restore the initial framing. The vendor licenses are in `assets/vendor/licenses/`.
+The CAD viewer loads its render-only mesh when its section is near the viewport. It uses Three.js with OrbitControls to render and manipulate the mesh. Drag to rotate, right-drag to pan, scroll to zoom, and use Reset view to restore the initial framing. The vendor licenses are in `assets/vendor/licenses/`. Keep the source STEP file outside the public site folder; a browser viewer necessarily exposes the rendered mesh to visitors.
 
 ## 5. Design system
 

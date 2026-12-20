@@ -101,11 +101,10 @@ window.PORTFOLIO = {
     initialStatus: "The interactive 3D model will load when this section is opened.",
     canvasLabel: "Interactive 3D headphone assembly model",
     hint: "Drag to rotate · Right-drag to pan · Scroll to zoom",
-    loading: "Loading STEP model…",
+    loading: "Loading 3D model…",
     ready: "Interactive model ready",
     error: "The interactive model could not be loaded.",
     reset: "Reset view",
-    download: "Download STEP file",
   },
 
   moreProjects: [

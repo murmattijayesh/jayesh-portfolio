@@ -134,9 +134,6 @@
   .cad-status { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; color: var(--dim); text-align: center; font: 13px/1.6 var(--mono); pointer-events: none; }
   .cad-status[data-ready="true"] { display: none; }
   .cad-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 24px; margin-top: 16px; color: var(--dim); font: 12px var(--mono); }
-  .cad-download { color: var(--dim); text-decoration-color: var(--line-2); text-underline-offset: 4px; }
-  .cad-download:hover { color: var(--fg); }
-
   /* process */
   .process { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); }
   .process li { padding: 26px 20px 8px 0; border-right: 1px solid var(--line); margin-right: 20px; }
@@ -319,10 +316,7 @@
               <button class="cad-reset" id="cad-reset" type="button"></button>
             </div>
           </div>
-          <div class="cad-meta">
-            <span id="cad-state"></span>
-            <a class="cad-download" id="cad-download" href="assets/final assembly step/vitason_assembly_step.STEP" download></a>
-          </div>
+          <div class="cad-meta"><span id="cad-state"></span></div>
         </div>
       </div>
     </section>
@@ -521,7 +515,12 @@
   $("cad-status").textContent = P.cadViewer.initialStatus;
   $("cad-canvas").setAttribute("aria-label", P.cadViewer.canvasLabel);
   $("cad-reset").textContent = P.cadViewer.reset;
-  $("cad-download").textContent = P.cadViewer.download;
+  window.addEventListener("error", (event) => {
+    if (event.target instanceof HTMLScriptElement && event.target.type === "module" && event.target.src.includes("cad-viewer.js")) {
+      $("cad-status").textContent = P.cadViewer.error;
+      $("cad-state").textContent = P.cadViewer.error;
+    }
+  }, true);
 
   /* ---------- number the section kickers in order (skips hidden sections) ---------- */
   let n = 0;
@@ -531,7 +530,6 @@
   const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
   document.querySelectorAll(".reveal").forEach((r) => io.observe(r));
 </script>
-<script src="assets/vendor/occt-import-js.js"></script>
 <script type="module" src="assets/js/cad-viewer.js"></script>
 </body>
 </html>

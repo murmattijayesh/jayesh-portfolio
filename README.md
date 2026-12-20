@@ -15,7 +15,7 @@ Every word on the site is in **`assets/js/content.js`**: name, role, the lines o
 
 ## Explore the headphone CAD
 
-The interactive CAD section loads the included STEP assembly when it scrolls into view. Drag to rotate, right-drag to pan, scroll to zoom, and choose **Reset view** to restore the initial angle. The original STEP file is also available to download. Three.js and the OpenCascade STEP importer are included locally in `assets/vendor/`, so the viewer works without a build step or external library requests.
+The interactive CAD section loads a render-only mesh when it scrolls into view. Drag to rotate, right-drag to pan, scroll to zoom, and choose **Reset view** to restore the initial angle. The source STEP file is kept out of the website. Three.js is included locally in `assets/vendor/`, so the viewer works without a build step or external library requests.
 
 ## Make it live (free)
 

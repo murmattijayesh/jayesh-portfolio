@@ -21,15 +21,17 @@ function setStatus(message, ready = false) {
   status.dataset.ready = String(ready);
 }
 
-function makeMesh(data) {
+function makeMesh(data, buffer, payloadStart) {
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(data.attributes.position.array, 3));
-  if (data.attributes.normal) {
-    geometry.setAttribute("normal", new THREE.Float32BufferAttribute(data.attributes.normal.array, 3));
-  } else {
-    geometry.computeVertexNormals();
-  }
-  if (data.index) geometry.setIndex(data.index.array);
+  const positionStart = payloadStart + data.position.offset;
+  const positionEnd = positionStart + data.position.length * Float32Array.BYTES_PER_ELEMENT;
+  const positions = new Float32Array(buffer.slice(positionStart, positionEnd));
+  const indexStart = payloadStart + data.index.offset;
+  const indexEnd = indexStart + data.index.length * Uint32Array.BYTES_PER_ELEMENT;
+  const indices = new Uint32Array(buffer.slice(indexStart, indexEnd));
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+  geometry.computeVertexNormals();
 
   const color = data.color || [0.72, 0.75, 0.79];
   const material = new THREE.MeshStandardMaterial({
@@ -78,20 +80,15 @@ async function loadModel() {
   state.textContent = copy.loading;
 
   try {
-    if (!window.occtimportjs) throw new Error("The STEP importer did not load.");
-    const [occt, response] = await Promise.all([
-      window.occtimportjs(),
-      fetch("assets/final assembly step/vitason_assembly_step.STEP"),
-    ]);
-    if (!response.ok) throw new Error(`STEP file request failed (${response.status}).`);
-
-    const result = occt.ReadStepFile(new Uint8Array(await response.arrayBuffer()), {
-      linearUnit: "millimeter",
-      linearDeflectionType: "bounding_box_ratio",
-      linearDeflection: 0.001,
-      angularDeflection: 0.25,
-    });
-    if (!result.success || !result.meshes?.length) throw new Error("No mesh geometry was returned for the STEP file.");
+    const response = await fetch("assets/models/headphone-mesh.bin");
+    if (!response.ok) throw new Error(`3D model request failed (${response.status}).`);
+    const buffer = await response.arrayBuffer();
+    if (buffer.byteLength < 4) throw new Error("The 3D model file is incomplete.");
+    const headerLength = new DataView(buffer).getUint32(0, true);
+    if (headerLength > buffer.byteLength - 4) throw new Error("The 3D model header is invalid.");
+    const metadata = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, headerLength)));
+    if (metadata.version !== 1 || !metadata.meshes?.length) throw new Error("The 3D model contains no mesh geometry.");
+    const payloadStart = Math.ceil((4 + headerLength) / 4) * 4;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b0d10);
@@ -106,14 +103,14 @@ async function loadModel() {
     scene.add(fillLight);
 
     const model = new THREE.Group();
-    result.meshes.forEach((mesh) => model.add(makeMesh(mesh)));
+    metadata.meshes.forEach((mesh) => model.add(makeMesh(mesh, buffer, payloadStart)));
     scene.add(model);
 
     const bounds = new THREE.Box3().setFromObject(model);
     const center = bounds.getCenter(new THREE.Vector3());
     const size = bounds.getSize(new THREE.Vector3());
     modelRadius = Math.max(size.x, size.y, size.z) * 0.5;
-    if (!Number.isFinite(modelRadius) || modelRadius <= 0) throw new Error("The STEP model has invalid dimensions.");
+    if (!Number.isFinite(modelRadius) || modelRadius <= 0) throw new Error("The 3D model has invalid dimensions.");
     model.position.sub(center);
 
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
@@ -139,7 +136,7 @@ async function loadModel() {
     setStatus("", true);
     state.textContent = copy.ready;
   } catch (error) {
-    console.error("Could not display the headphone STEP model:", error);
+    console.error("Could not display the headphone model:", error);
     setStatus(`${copy.error} ${error.message}`);
     state.textContent = copy.error;
   }
@@ -152,10 +149,14 @@ if ("ResizeObserver" in window) {
   window.addEventListener("resize", resize);
 }
 
-const observer = new IntersectionObserver((entries) => {
-  if (entries.some((entry) => entry.isIntersecting)) {
-    observer.disconnect();
-    loadModel();
-  }
-}, { rootMargin: "200px" });
-observer.observe(section);
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) {
+      observer.disconnect();
+      loadModel();
+    }
+  }, { rootMargin: "200px" });
+  observer.observe(section);
+} else {
+  loadModel();
+}
