@@ -194,11 +194,11 @@ window.PORTFOLIO = {
       "The Review tab runs a checker's rule list over the open drawing and is built so it can never change engineering data. The GA tab starts, stops and monitors a cloud bridge, so a web ordering portal can request drawings from an on-site CAD workstation that only ever makes outbound connections. Underneath, the drawing pipeline already turns validated orders into labelled multi-sheet PDFs.",
     demo: {
       eyebrow: "Work in progress · working demo",
-      title: "GA drawing generation & layout restructuring",
+      title: "Drawing generation & dimension arrangement",
       description:
-        "Work in progress: the current workflow generates a GA drawing, removes unnecessary drawing elements, and arranges the remaining views into a cleaner sheet layout.",
+        "Work in progress: the tool generates a drawing and arranges its dimensions in a clean, systematic layout.",
       src: "assets/video/mech-ai-suite-drawing-generation.mp4",
-      ariaLabel: "Work-in-progress video showing GA drawing generation and layout restructuring in the Mech AI Suite interface.",
+      ariaLabel: "Work-in-progress video showing drawing generation and systematic dimension arrangement in the Mech AI Suite interface.",
     },
     howItWorks: [
       "An order arrives as validated, structured parameters — never as code.",
