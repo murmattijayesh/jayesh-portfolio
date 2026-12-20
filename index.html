@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
 <style>
   :root {
     --bg: #08090b; --panel: #111317; --panel-2: #15181d; --line: rgba(255,255,255,.09); --line-2: rgba(255,255,255,.18);
@@ -122,6 +123,20 @@
   .card .foot .go { color: var(--dim); font: 13px var(--mono); }
   .card:hover .foot .go { color: var(--accent); }
 
+  /* interactive STEP viewer */
+  .cad-viewer { margin-top: 40px; }
+  .cad-frame { position: relative; min-height: 360px; height: min(68vh, 680px); overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: #0b0d10; }
+  .cad-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .cad-toolbar { position: absolute; inset: auto 16px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+  .cad-hint, .cad-reset { border: 1px solid var(--line-2); border-radius: 999px; background: rgba(8,9,11,.82); color: var(--fg); padding: 10px 14px; font: 12px var(--mono); backdrop-filter: blur(12px); }
+  .cad-reset { pointer-events: auto; cursor: pointer; }
+  .cad-reset:hover { border-color: var(--accent); color: var(--accent); }
+  .cad-status { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; color: var(--dim); text-align: center; font: 13px/1.6 var(--mono); pointer-events: none; }
+  .cad-status[data-ready="true"] { display: none; }
+  .cad-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 24px; margin-top: 16px; color: var(--dim); font: 12px var(--mono); }
+  .cad-download { color: var(--dim); text-decoration-color: var(--line-2); text-underline-offset: 4px; }
+  .cad-download:hover { color: var(--fg); }
+
   /* process */
   .process { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); }
   .process li { padding: 26px 20px 8px 0; border-right: 1px solid var(--line); margin-right: 20px; }
@@ -179,6 +194,11 @@
     .job { grid-template-columns: 1fr; gap: 10px; }
     .ps, .hl { grid-template-columns: 1fr; }
   }
+  @media (max-width: 600px) {
+    .cad-frame { min-height: 320px; height: 52vh; }
+    .cad-toolbar { inset: auto 10px 10px; align-items: flex-end; }
+    .cad-hint { max-width: 65%; line-height: 1.5; }
+  }
   /* portrait tablets: screen centred, words underneath */
   @media (min-width: 761px) and (max-aspect-ratio: 5/6) {
     .screen { right: 50%; top: 10svh; transform: translateX(50%); height: 58svh; }
@@ -217,6 +237,7 @@
   <a class="brand" href="#" id="brand"></a>
   <nav aria-label="Primary">
     <a href="#work">Work</a>
+    <a href="#cad">CAD</a>
     <a href="#experience">Experience</a>
     <a href="#contact">Contact</a>
   </nav>
@@ -281,6 +302,28 @@
         <div class="kicker reveal"><span class="n"></span><span class="t">Featured work</span></div>
         <h2 class="big reveal" id="work-title">From CAD automation to engineering intelligence.</h2>
         <div class="grid sub" id="projects"></div>
+      </div>
+    </section>
+
+    <section class="block" id="cad" aria-labelledby="cad-title">
+      <div class="wrap">
+        <div class="kicker reveal"><span class="n"></span><span class="t" id="cad-label"></span></div>
+        <h2 class="big reveal" id="cad-title"></h2>
+        <p class="lede reveal" id="cad-description"></p>
+        <div class="cad-viewer reveal">
+          <div class="cad-frame" id="cad-frame">
+            <canvas class="cad-canvas" id="cad-canvas" role="img"></canvas>
+            <p class="cad-status" id="cad-status" role="status" aria-live="polite"></p>
+            <div class="cad-toolbar">
+              <span class="cad-hint" id="cad-hint"></span>
+              <button class="cad-reset" id="cad-reset" type="button"></button>
+            </div>
+          </div>
+          <div class="cad-meta">
+            <span id="cad-state"></span>
+            <a class="cad-download" id="cad-download" href="assets/final assembly step/vitason_assembly_step.STEP" download></a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -469,6 +512,17 @@
   $("foot-name").textContent = `© ${new Date().getFullYear()} ${P.name}`;
   $("foot-role").textContent = P.role + " · " + P.location;
 
+  /* ---------- interactive CAD ---------- */
+  $("cad-title").textContent = P.cadViewer.title;
+  $("cad-description").textContent = P.cadViewer.description;
+  $("cad-label").textContent = P.cadViewer.sectionLabel;
+  $("cad-hint").textContent = P.cadViewer.hint;
+  $("cad-state").textContent = P.cadViewer.loading;
+  $("cad-status").textContent = P.cadViewer.initialStatus;
+  $("cad-canvas").setAttribute("aria-label", P.cadViewer.canvasLabel);
+  $("cad-reset").textContent = P.cadViewer.reset;
+  $("cad-download").textContent = P.cadViewer.download;
+
   /* ---------- number the section kickers in order (skips hidden sections) ---------- */
   let n = 0;
   document.querySelectorAll("section.block").forEach((s) => { const k = s.querySelector(".kicker .n"); if (k && !s.hidden) k.textContent = String(++n).padStart(2, "0"); });
@@ -477,5 +531,7 @@
   const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
   document.querySelectorAll(".reveal").forEach((r) => io.observe(r));
 </script>
+<script src="assets/vendor/occt-import-js.js"></script>
+<script type="module" src="assets/js/cad-viewer.js"></script>
 </body>
 </html>

@@ -13,6 +13,10 @@ Pick one:
 
 Every word on the site is in **`assets/js/content.js`**: name, role, the lines over the video, stats, projects, case study, experience, skills, contact and links. Edit it and refresh. You never need to touch the HTML to change the words.
 
+## Explore the headphone CAD
+
+The interactive CAD section loads the included STEP assembly when it scrolls into view. Drag to rotate, right-drag to pan, scroll to zoom, and choose **Reset view** to restore the initial angle. The original STEP file is also available to download. Three.js and the OpenCascade STEP importer are included locally in `assets/vendor/`, so the viewer works without a build step or external library requests.
+
 ## Make it live (free)
 
 The site is a static folder, so any static host works. Upload the whole folder; `server.js` and `tools/` are harmless on a host.

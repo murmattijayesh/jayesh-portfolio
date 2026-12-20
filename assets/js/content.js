@@ -94,6 +94,20 @@ window.PORTFOLIO = {
     },
   ],
 
+  cadViewer: {
+    sectionLabel: "Interactive CAD",
+    title: "Explore the headphone assembly.",
+    description: "A full 3D view of the assembly. Drag to rotate, pan to inspect details and zoom in for a closer look.",
+    initialStatus: "The interactive 3D model will load when this section is opened.",
+    canvasLabel: "Interactive 3D headphone assembly model",
+    hint: "Drag to rotate · Right-drag to pan · Scroll to zoom",
+    loading: "Loading STEP model…",
+    ready: "Interactive model ready",
+    error: "The interactive model could not be loaded.",
+    reset: "Reset view",
+    download: "Download STEP file",
+  },
+
   moreProjects: [
     { title: "CubeSat Structural FEA", note: "Static, modal & buckling in Ansys — safety factors 5.4 to 15", link: "https://mechatron-team.vercel.app/work/cubesat-structural-fea-analysis" },
     { title: "NACA Airfoil Optimisation", note: "Genetic algorithm in MATLAB, CFD-validated — 200% lift increase", link: "https://mechatron-team.vercel.app/work/naca-airfoil-optimization-genetic-algorithm" },
