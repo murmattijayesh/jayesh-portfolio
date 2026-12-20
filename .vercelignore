@@ -1,5 +1,6 @@
 server.js
 tools/
-assets/video/
+assets/video/*
+!assets/video/mech-ai-suite-drawing-generation.mp4
 AI_HANDOFF.md
 README.md
