@@ -192,6 +192,14 @@ window.PORTFOLIO = {
       "Every installation needs its own General Arrangement drawing set — pole, sensors, mounting heights, labels — and drafting each one by hand is slow and repetitive. Drawing checks were manual too, so errors like an impossible tolerance or a balloon with no matching BOM row depended on the checker noticing them.",
     solution:
       "The Review tab runs a checker's rule list over the open drawing and is built so it can never change engineering data. The GA tab starts, stops and monitors a cloud bridge, so a web ordering portal can request drawings from an on-site CAD workstation that only ever makes outbound connections. Underneath, the drawing pipeline already turns validated orders into labelled multi-sheet PDFs.",
+    demo: {
+      eyebrow: "Work in progress · working demo",
+      title: "GA drawing generation & layout restructuring",
+      description:
+        "Work in progress: the current workflow generates a GA drawing, removes unnecessary drawing elements, and arranges the remaining views into a cleaner sheet layout.",
+      src: "assets/video/mech-ai-suite-drawing-generation.mp4",
+      ariaLabel: "Work-in-progress video showing GA drawing generation and layout restructuring in the Mech AI Suite interface.",
+    },
     howItWorks: [
       "An order arrives as validated, structured parameters — never as code.",
       "One order contract checks it and writes the input file the SOLIDWORKS macro reads.",

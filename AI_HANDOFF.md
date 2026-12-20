@@ -21,7 +21,7 @@ assets/models/             Render-only mesh used by the interactive CAD viewer.
 assets/vendor/             Vendored Three.js and OrbitControls, with licenses.
 assets/frames/clip-b/      0001–0168.webp + manifest.json  (plays first)
 assets/frames/clip-a/      0001–0104.webp + manifest.json  (plays second)
-assets/video/              The original MP4s, kept only for re-baking frames. The page never loads them.
+assets/video/              Original MP4s for re-baking frames, plus the work-in-progress case-study demo, played only in its video player.
 tools/bake.html            Extracts frames from the MP4s in the browser (needs server.js running).
 server.js                  Zero-dependency local server: static files, Range support, and the POST endpoint bake.html writes frames through.
 README.md                  Human instructions (run, edit, deploy, swap videos).
@@ -68,6 +68,8 @@ README.md                  Human instructions (run, edit, deploy, swap videos).
 Section order on the page: video → intro + stats → differentiator → case study → featured work → interactive CAD → process → experience (about + jobs + education) → skills → more projects → contact. Section numbers (01, 02…) are assigned automatically.
 
 The CAD viewer loads its render-only mesh when its section is near the viewport. It uses Three.js with OrbitControls to render and manipulate the mesh. Drag to rotate, right-drag to pan, scroll to zoom, and use Reset view to restore the initial framing. The vendor licenses are in `assets/vendor/licenses/`. Keep the source STEP file outside the public site folder; a browser viewer necessarily exposes the rendered mesh to visitors.
+
+The Mech AI Suite demo video is embedded inside its case study with native playback controls, `preload="none"` and no autoplay. It loads only when visitors choose to play it.
 
 ## 5. Design system
 

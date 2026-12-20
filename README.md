@@ -17,6 +17,8 @@ Every word on the site is in **`assets/js/content.js`**: name, role, the lines o
 
 The interactive CAD section loads a render-only mesh when it scrolls into view. Drag to rotate, right-drag to pan, scroll to zoom, and choose **Reset view** to restore the initial angle. The source STEP file is kept out of the website. Three.js is included locally in `assets/vendor/`, so the viewer works without a build step or external library requests.
 
+The Mech AI Suite case study includes a work-in-progress drawing-generation video. It does not autoplay and is only loaded when a visitor presses play in that section.
+
 ## Make it live (free)
 
 The site is a static folder, so any static host works. Upload the whole folder; `server.js` and `tools/` are harmless on a host.

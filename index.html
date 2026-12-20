@@ -8,7 +8,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
 <style>
   :root {
     --bg: #08090b; --panel: #111317; --panel-2: #15181d; --line: rgba(255,255,255,.09); --line-2: rgba(255,255,255,.18);
@@ -108,6 +107,10 @@
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .chips li { border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; font-size: 13px; color: var(--fg); background: var(--panel-2); }
   .status { margin-top: 40px; color: var(--dim); font: 13px/1.6 var(--mono); max-width: 80ch; border-left: 2px solid var(--cyan); padding-left: 16px; }
+  .case-demo { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(20px, 4vw, 48px); align-items: start; }
+  .case-demo h3 { font-size: clamp(22px, 2.6vw, 32px); line-height: 1.1; letter-spacing: -.025em; margin: 12px 0; }
+  .case-demo p { color: var(--dim); font-size: 15px; line-height: 1.6; margin: 0; }
+  .case-demo video { display: block; width: 100%; max-height: 70svh; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 16px; background: #050608; }
 
   /* featured work */
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
@@ -189,7 +192,7 @@
     .process li .n { grid-row: span 2; padding-top: 6px; }
     .process h3 { margin: 0 0 6px; }
     .job { grid-template-columns: 1fr; gap: 10px; }
-    .ps, .hl { grid-template-columns: 1fr; }
+    .ps, .hl, .case-demo { grid-template-columns: 1fr; }
   }
   @media (max-width: 600px) {
     .cad-frame { min-height: 320px; height: 52vh; }
@@ -286,6 +289,14 @@
         <div class="ps sub">
           <div class="reveal"><h3 class="label">The problem</h3><p id="case-problem"></p></div>
           <div class="reveal"><h3 class="label">What I built</h3><p id="case-solution"></p></div>
+        </div>
+        <div class="case-demo sub reveal" id="case-demo" hidden>
+          <div>
+            <div class="eyebrow" id="case-demo-eyebrow"></div>
+            <h3 id="case-demo-title"></h3>
+            <p id="case-demo-description"></p>
+          </div>
+          <video id="case-demo-video" controls controlslist="nodownload" preload="none" playsinline></video>
         </div>
         <div class="sub reveal"><h3>How it works</h3><ol class="flow" id="case-flow"></ol></div>
         <div class="sub reveal"><h3>Highlights</h3><ul class="hl" id="case-hl"></ul></div>
@@ -453,6 +464,14 @@
     if (!(cs.metrics || []).length) $("case-metrics").remove();
     $("case-problem").textContent = cs.problem;
     $("case-solution").textContent = cs.solution;
+    if (cs.demo) {
+      $("case-demo").hidden = false;
+      $("case-demo-eyebrow").textContent = cs.demo.eyebrow;
+      $("case-demo-title").textContent = cs.demo.title;
+      $("case-demo-description").textContent = cs.demo.description;
+      $("case-demo-video").src = cs.demo.src;
+      $("case-demo-video").setAttribute("aria-label", cs.demo.ariaLabel);
+    }
     (cs.howItWorks || []).forEach((s) => $("case-flow").append(el("li", null, s)));
     (cs.highlights || []).forEach((s) => $("case-hl").append(el("li", null, s)));
     (cs.stack || []).forEach((s) => $("case-stack").append(el("li", null, s)));
