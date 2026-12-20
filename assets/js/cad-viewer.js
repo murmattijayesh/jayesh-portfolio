@@ -63,11 +63,11 @@ function resetView() {
   controls.update();
 }
 
-function startRenderLoop() {
+function startRenderLoop(scene) {
   const render = () => {
     if (!renderer) return;
     controls.update();
-    renderer.render(renderer.userData.scene, camera);
+    renderer.render(scene, camera);
     requestAnimationFrame(render);
   };
   requestAnimationFrame(render);
@@ -118,7 +118,6 @@ async function loadModel() {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
-    renderer.userData.scene = scene;
 
     camera = new THREE.PerspectiveCamera(42, 1, modelRadius / 1000, modelRadius * 100);
     initialPosition = new THREE.Vector3(modelRadius * 2.15, modelRadius * 1.65, modelRadius * 2.4);
@@ -132,7 +131,7 @@ async function loadModel() {
     controls.maxDistance = modelRadius * 12;
 
     resize();
-    startRenderLoop();
+    startRenderLoop(scene);
     setStatus("", true);
     state.textContent = copy.ready;
   } catch (error) {
